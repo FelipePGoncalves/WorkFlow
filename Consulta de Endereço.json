@@ -1,0 +1,228 @@
+{
+  "name": "Consulta de Endereço",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "consulta-endereco",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        -656,
+        96
+      ],
+      "id": "d2b0a261-e73b-4ba2-83f4-7aa16792b7e6",
+      "name": "Webhook",
+      "webhookId": "78a7b57a-1a7f-4b0a-ae43-c15ccd25ba26"
+    },
+    {
+      "parameters": {
+        "url": "=https://viacep.com.br/ws/{{ encodeURIComponent($json.body.uf) }}/{{ encodeURIComponent($json.body.cidade) }}/{{ encodeURIComponent($json.body.logradouro) }}/json/",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -448,
+        96
+      ],
+      "id": "466a80ef-4b5c-4d64-b02a-bb2a69819df4",
+      "name": "HTTP Request",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "9dfe6bcc-c1f3-44b8-8b01-6b6cf3a91549",
+              "leftValue": "={{ $json.cep }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -240,
+        96
+      ],
+      "id": "833a2f1e-5654-4e2f-80f8-055fd1678eb2",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2d129169-513c-4d80-b55c-8478c40ad268",
+              "name": "cep",
+              "value": "={{ $json.cep }}",
+              "type": "string"
+            },
+            {
+              "id": "a8a6d638-bd81-42af-a17c-d28166de8f1c",
+              "name": "logradouro",
+              "value": "={{ $json.logradouro }}",
+              "type": "string"
+            },
+            {
+              "id": "2332fcbe-f126-45f6-91d3-55390f4e2509",
+              "name": "bairro",
+              "value": "={{ $json.bairro }}",
+              "type": "string"
+            },
+            {
+              "id": "d4168b61-4ac1-4d4c-8bce-38d09daa105c",
+              "name": "uf",
+              "value": "={{ $json.uf }}",
+              "type": "string"
+            },
+            {
+              "id": "ec2427f6-aa09-4321-ac5c-64ffce73e172",
+              "name": "localidade",
+              "value": "={{ $json.localidade }}",
+              "type": "string"
+            },
+            {
+              "id": "11692da6-9711-40bc-9c98-3145d4f87a72",
+              "name": "total_resultados",
+              "value": "={{ $('HTTP Request').all().length }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "d7840b1c-f82c-4d71-af2d-cac6dccc9a59",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        272,
+        96
+      ],
+      "id": "9dce0a23-7633-4396-82a9-f306901a68ce",
+      "name": "Respond to Webhook"
+    },
+    {
+      "parameters": {
+        "mode": "raw",
+        "jsonOutput": "{\n  \"error\": {\n    \"code\": \"ENDERECO_NAO_ENCONTRADO\",\n    \"message\": \"Nenhum CEP encontrado para os dados informados\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        0,
+        176
+      ],
+      "id": "76986af4-fe3b-4385-8a1f-e1aeee038a16",
+      "name": "Edit Fields1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "08e4ebf6-94f1-411f-936b-bb11a6714182",
+  "meta": {
+    "instanceId": "d04ddb44a7e1f7ef73ac444c10887c6050d87a0c8b90b49562a18faa6336428f"
+  },
+  "id": "aQqjpnnjd9DMrqvh",
+  "tags": []
+}

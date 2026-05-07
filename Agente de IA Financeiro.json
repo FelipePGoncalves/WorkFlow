@@ -1,0 +1,137 @@
+{
+  "name": "Agente de IA Financeiro",
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+      "typeVersion": 1.4,
+      "position": [
+        0,
+        0
+      ],
+      "id": "c8e93839-eeb4-49fa-b1b3-7ef5f4d67508",
+      "name": "When chat message received",
+      "webhookId": "34fede9f-50da-459b-902c-3fafba59ce5d"
+    },
+    {
+      "parameters": {
+        "options": {
+          "systemMessage": "Você é um assistente financeiro especializado em cálculos de compras, descontos e preços. \nQuando o usuário fizer perguntas que envolvam cálculos matemáticos, use a ferramenta de calculadora para garantir precisão. \nPara perguntas conceituais ou de conversa, responda diretamente sem usar a ferramenta. \nSempre responda em português, de forma clara e objetiva."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        208,
+        0
+      ],
+      "id": "6e628e70-7c7d-4442-a0fc-e8533ce6b397",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "llama-3.1-8b-instant",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        192,
+        208
+      ],
+      "id": "0ec12579-f74d-4549-8a95-631b88cc36a8",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "UBHEM7M8USnIasn3",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        304,
+        208
+      ],
+      "id": "300f9851-6699-4117-98a2-ddc71bf789df",
+      "name": "Simple Memory"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        480,
+        112
+      ],
+      "id": "1e68eed5-e4db-4927-88b2-d965d24a7a45",
+      "name": "Calculator"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When chat message received": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Simple Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "115b6070-164d-4e18-b15e-5462183eee32",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "d04ddb44a7e1f7ef73ac444c10887c6050d87a0c8b90b49562a18faa6336428f"
+  },
+  "id": "xCwxw8bBNiKfww8d",
+  "tags": []
+}

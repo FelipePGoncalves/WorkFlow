@@ -1,0 +1,317 @@
+{
+  "name": "Estoque",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "verificar-produtos",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "94fc5078-253f-4c64-af91-eae2d94d8764",
+      "name": "Webhook",
+      "webhookId": "3bbc7d91-7c6a-4d9f-93ea-ddd498c3d447"
+    },
+    {
+      "parameters": {
+        "url": "=https://dummyjson.com/products/search?q={{ encodeURIComponent($json.body.termo) }}&limit=10",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        208,
+        0
+      ],
+      "id": "ac273576-11c1-4291-a346-59ced56a52c4",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "products",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        416,
+        0
+      ],
+      "id": "3f7d5322-ac7d-4eea-9665-1e79c2fe4d39",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        624,
+        0
+      ],
+      "id": "29caed57-9be0-4936-8bb7-f2c2e1a29188",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "86f15ac5-b6d2-4f23-9d42-3a10213fdd41",
+              "leftValue": "={{ $json.stock }}",
+              "rightValue": 0,
+              "operator": {
+                "type": "number",
+                "operation": "gte"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        848,
+        16
+      ],
+      "id": "ffa74fb0-7768-40b1-ab2d-b5885663403a",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e66e5ae-7075-4a41-b4e8-e9428032f1c3",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "612f7e8a-9b8f-4680-ab52-e70b0d6f16fe",
+              "name": "titulo",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "a053e33d-bc1d-4ac6-8264-b1512d80d55a",
+              "name": "preco",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "98f6cc6b-641c-4130-843f-a631547dccb1",
+              "name": "estoque",
+              "value": "={{ $json.stock }}",
+              "type": "number"
+            },
+            {
+              "id": "aff32cee-1e88-4181-84ea-379c49f8ee64",
+              "name": "disponivel",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "bf3a57a2-9100-41fb-8f0a-e3798ea471ae",
+              "name": "",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1104,
+        0
+      ],
+      "id": "8bb014f2-d60a-4a6f-b850-2d41518ab0c2",
+      "name": "Em estoque"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "6e66e5ae-7075-4a41-b4e8-e9428032f1c3",
+              "name": "id",
+              "value": "={{ $json.id }}",
+              "type": "number"
+            },
+            {
+              "id": "612f7e8a-9b8f-4680-ab52-e70b0d6f16fe",
+              "name": "titulo",
+              "value": "={{ $json.title }}",
+              "type": "string"
+            },
+            {
+              "id": "a053e33d-bc1d-4ac6-8264-b1512d80d55a",
+              "name": "preco",
+              "value": "={{ $json.price }}",
+              "type": "number"
+            },
+            {
+              "id": "98f6cc6b-641c-4130-843f-a631547dccb1",
+              "name": "estoque",
+              "value": "=0",
+              "type": "number"
+            },
+            {
+              "id": "aff32cee-1e88-4181-84ea-379c49f8ee64",
+              "name": "disponivel",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1104,
+        144
+      ],
+      "id": "cc660ed2-92fa-42b4-ad39-4a1adc16d070",
+      "name": "Sem estoque"
+    },
+    {
+      "parameters": {
+        "respondWith": "allIncomingItems",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        736,
+        -208
+      ],
+      "id": "bdfdb9d7-95a2-4e63-a377-b3f17ce7db80",
+      "name": "Respond to Webhook"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Em estoque",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Sem estoque",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Em estoque": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sem estoque": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "34e046d7-3502-416f-a722-0d3cd29f65b1",
+  "meta": {
+    "instanceId": "d04ddb44a7e1f7ef73ac444c10887c6050d87a0c8b90b49562a18faa6336428f"
+  },
+  "id": "XENrFFkfsVkURtne",
+  "tags": []
+}
